@@ -1,47 +1,76 @@
-# Import functions from task_manager.task_utils package
-from task_manager import task_utils
+
+from .validation import (
+    validate_task_title,
+    validate_task_description,
+    validate_due_date
+)
+
+tasks = []
 
 
-# Define the main function
-def main():
-    while True:
-        print("Task Management System")
-        print("1. Add Task")
-        print("2. Mark Task as Complete")
-        print("3. View Pending Tasks")
-        print("4. View Progress")
-        print("5. Exit")
-        choice = input("Enter your choice (1-5): ")
+def add_task(title, description, due_date):
+    try:
+        validate_task_title(title)
+        validate_task_description(description)
+        validate_due_date(due_date)
 
-        try:   
-            if choice == "1":
-                title = input("Please the title of the task: ")
-                description = input("Please enter the task description: ")
-                due_date = input("Please enter the due date (DD-MM-YYYY): ")
+    except ValueError as error:
+        print(f"Error: {error}")
+        return
 
-                task_utils.add_task(title, description, due_date)
+    task = {
+        "title": title.strip(),
+        "description": description.strip(),
+        "due_date": due_date,
+        "completed": False
+    }
 
-            elif choice == "2":
-
-                index = int(input("Enter the task number: ")) - 1
+    tasks.append(task)
+    print("Task added successfully!")
 
 
-                task_utils.mark_task_as_complete(index)
+def mark_task_as_complete(index, tasks=tasks):
+    if not isinstance(index, int) or index < 0 or index >= len(tasks):
+        print("Error: Invalid task number.")
+        return
 
-            elif choice == "3":
-                task_utils.view_pending_tasks()
+    if tasks[index]["completed"]:
+        print("Task is already complete.")
+        return
 
-            elif choice == "4":
-                print(task_utils.calculate_progress(task_utils.tasks))
+    tasks[index]["completed"] = True
+    print("Task marked as complete!")
 
-            elif choice == "5":
-                print("Exiting the program...")
-                break
-            else:
-                print("Invalid choice. Please try again.")
 
-        except ValueError as e:
-            print(f"Error: {e}")
-        
-if __name__ == "__main__":
-    main()
+def view_pending_tasks(tasks=tasks):
+    if len(tasks) == 0:
+        print("No tasks available.")
+        return
+
+    pending_found = False
+
+    print("\nPending Tasks:")
+
+    for index, task in enumerate(tasks):
+        if not task["completed"]:
+            pending_found = True
+            print(f"\nTask Number: {index + 1}")
+            print(f"Title: {task['title']}")
+            print(f"Description: {task['description']}")
+            print(f"Due Date: {task['due_date']}")
+
+    if not pending_found:
+        print("No pending tasks.")
+
+
+def calculate_progress(tasks=tasks):
+    if len(tasks) == 0:
+        return 0
+
+    completed_tasks = sum(
+        1 for task in tasks if task["completed"]
+    )
+
+    progress = (completed_tasks / len(tasks)) * 100
+
+    return progress
